@@ -4,6 +4,9 @@
 
 > 适用于学习与演示。新闻内容、作者、图片均为演示数据（图片为 `picsum.photos` 占位图）。
 
+已内置 Docker Compose 和 `Jenkinsfile`，可以直接用 Jenkins 跑 CI/CD；接入步骤见
+[docs/JENKINS.md](docs/JENKINS.md)。
+
 ## 功能
 
 - 新闻分类、新闻列表（分页 / 下拉刷新 / 上拉加载）、新闻详情与相关推荐
@@ -45,6 +48,7 @@
 │   ├── utils/                  # 鉴权、密码哈希、统一响应、异常处理
 │   ├── sql/database.sql        # 建库、建表与初始化数据
 │   ├── pyproject.toml / uv.lock
+│   ├── Dockerfile              # 后端镜像
 │   └── test_main.http          # 接口调试样例
 └── toutiao-frontend/           # Vue 3 前端
     ├── src/
@@ -54,7 +58,11 @@
     │   ├── router/             # 路由
     │   ├── i18n/               # 国际化文案
     │   └── config/api.js       # API 地址配置
+    ├── Dockerfile / nginx.conf # 前端镜像与 Nginx（静态资源 + /api 反向代理）
     └── .env.example
+├── docker-compose.yml          # MySQL + Redis + backend + frontend 一键部署
+├── Jenkinsfile                 # Jenkins 声明式流水线
+└── docs/JENKINS.md             # Jenkins 接入指南
 ```
 
 ## 快速开始
@@ -64,6 +72,18 @@
 - Python **3.14+** 与 [uv](https://docs.astral.sh/uv/)
 - Node.js **20.19+**（Vite 7 要求）与 npm
 - MySQL **8.0+**、Redis
+
+### 0. Docker 一键启动（可选）
+
+本机装了 Docker（Windows 上是 Docker Desktop）的话，不用手动装 MySQL / Redis：
+
+```bash
+cp .env.example .env          # 可选；不复制会使用默认开发密码
+docker compose up -d --build
+```
+
+打开 <http://localhost:8080>（Nginx 会把 `/api/` 同源转发到后端）。数据库首次启动时自动
+执行 `toutiao-backend/sql/database.sql`；`docker compose down -v` 会连数据卷一起删除重建。
 
 ### 1. 准备数据库
 
