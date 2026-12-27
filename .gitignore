@@ -1,0 +1,32 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+*.local
+
+# 环境变量与密钥（保留 .env.example）
+.env
+.env.*
+!.env.example
+
+# IDE / 系统文件
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 日志与测试覆盖率
+*.log
+npm-debug.log*
+coverage/
+.coverage
