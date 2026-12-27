@@ -32,6 +32,12 @@ async def root():
     return {"message": "Hello World"}
 
 
+@app.get("/health")
+async def health():
+    """轻量健康检查：给 Docker HEALTHCHECK / Jenkins 探活用"""
+    return {"status": "ok"}
+
+
 app.include_router(news.router)
 app.include_router(users.router)
 app.include_router(favorite.router)

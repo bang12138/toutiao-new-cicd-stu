@@ -53,7 +53,8 @@ pipeline {
             }
             steps {
                 sh 'docker compose up -d --remove-orphans'
-                sh 'curl -fsS --retry 20 --retry-delay 3 --retry-connrefused http://127.0.0.1:8080/api/news/categories > /dev/null'
+                sh 'curl -fsS --retry 20 --retry-delay 3 --retry-connrefused http://127.0.0.1:8080/health > /dev/null'
+                sh 'curl -fsS http://127.0.0.1:8080/api/news/categories > /dev/null'
                 sh 'curl -fsS --retry 5 --retry-delay 2 http://127.0.0.1:8080/ > /dev/null'
                 sh 'docker compose ps'
             }

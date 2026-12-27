@@ -154,6 +154,7 @@ npm run dev
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
+| GET | `/health` | 健康检查，返回 `{"status":"ok"}`（Docker HEALTHCHECK 用） |
 | GET | `/api/news/categories` | 新闻分类列表 |
 | GET | `/api/news/list?categoryId=&page=&pagesize=` | 新闻列表（分页） |
 | GET | `/api/news/detail?id=` | 新闻详情（同时增加浏览量） |
