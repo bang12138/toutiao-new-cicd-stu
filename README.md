@@ -4,8 +4,7 @@
 
 > 适用于学习与演示。新闻内容、作者、图片均为演示数据（图片为 `picsum.photos` 占位图）。
 
-已内置 Docker Compose 和 `Jenkinsfile`，可以直接用 Jenkins 跑 CI/CD；接入步骤见
-[docs/JENKINS.md](docs/JENKINS.md)。
+已在 Ubuntu 构建机上验证 Compose 部署和 MySQL 容器重建后的数据保留，详见[第一阶段实验复盘](docs/PHASE-01.md)。仓库已有 `Jenkinsfile`，完整流水线尚未实测，接入步骤见 [Jenkins 文档](docs/JENKINS.md)。
 
 ## 功能
 
