@@ -1,4 +1,4 @@
-FROM python:3.14-slim
+FROM python:3.14-slim AS base
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /uvx /bin/
 
@@ -11,7 +11,13 @@ WORKDIR /app
 
 # 先装依赖，利用 Docker 层缓存
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project
+FROM base AS test
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-install-project
+COPY . .
+CMD [".venv/bin/python", "-m", "pytest", "-q", "--junitxml=reports/junit.xml"]
+
+FROM base AS runtime
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-install-project
 
 COPY . .
 
