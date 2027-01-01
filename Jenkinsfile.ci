@@ -1,0 +1,81 @@
+pipeline {
+    agent { label 'build' }
+
+    options {
+        skipDefaultCheckout()
+        disableConcurrentBuilds()
+        timestamps()
+        timeout(time: 15, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+    }
+
+    stages {
+        stage('Environment Check | 环境检查') {
+            steps {
+                sh '''
+                    set -eu
+
+                    hostname
+                    whoami
+                    pwd
+                    git --version
+
+                    test "$(id -un)" = jenkins-build
+                    test "$(docker context show)" = rootless
+                '''
+            }
+        }
+
+        stage('Checkout | 拉取代码') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Clean Workspace | 清理工作区') {
+            steps {
+                sh '''
+                    set -eu
+
+                    git clean -ndx
+                    git clean -fdx
+
+                    result=$(git status --porcelain --ignored)
+                    test -z "$result"
+
+                    echo "WORKSPACE CLEAN SUCCESS"
+                '''
+            }
+        }
+
+        stage('Verify | 验证代码') {
+            steps {
+                sh '''
+                    set -eu
+
+                    git log -1 --oneline
+                    git rev-parse HEAD
+
+                    test -d toutiao-backend
+                    test -d toutiao-frontend
+                    test -f compose.test.yaml
+                    test -f scripts/test-backend.sh
+
+                    echo "SOURCE CODE VERIFIED"
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "CI succeeded | 持续集成成功"
+        }
+        failure {
+            echo "CI failed | 持续集成失败"
+        }
+        always {
+            echo "Build URL: ${env.BUILD_URL}"
+        }
+    }
+}
