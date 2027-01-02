@@ -65,6 +65,18 @@ pipeline {
                 '''
             }
         }
+
+        stage('Backend Tests | 后端自动化测试') {
+            steps {
+                sh 'bash scripts/test-backend.sh'
+            }
+            post {
+                always {
+                    junit testResults: 'toutiao-backend/reports/junit.xml',
+                          allowEmptyResults: false
+                }
+            }
+        }
     }
 
     post {
