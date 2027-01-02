@@ -77,6 +77,50 @@ pipeline {
                 }
             }
         }
+
+        stage('Prepare Image Tags | 准备镜像标签') {
+            steps {
+                script {
+                    env.IMAGE_TAG = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                    env.BACKEND_IMAGE = "ghcr.io/bang12138/toutiao-backend:${env.IMAGE_TAG}"
+                    env.FRONTEND_IMAGE = "ghcr.io/bang12138/toutiao-frontend:${env.IMAGE_TAG}"
+                    echo "Backend: ${env.BACKEND_IMAGE}"
+                    echo "Frontend: ${env.FRONTEND_IMAGE}"
+                }
+            }
+        }
+
+        stage('Build Backend | 构建后端镜像') {
+            steps {
+                sh '''
+                    set -eu
+                    docker build --target runtime --label "org.opencontainers.image.revision=$IMAGE_TAG" -t "$BACKEND_IMAGE" ./toutiao-backend
+                '''
+            }
+        }
+
+        stage('Build Frontend | 构建前端镜像') {
+            steps {
+                sh '''
+                    set -eu
+                    docker build --label "org.opencontainers.image.revision=$IMAGE_TAG" -t "$FRONTEND_IMAGE" ./toutiao-frontend
+                '''
+            }
+        }
+
+        stage('Verify Images | 验证镜像') {
+            steps {
+                sh '''
+                    set -eu
+                    test "$IMAGE_TAG" = "$(git rev-parse HEAD)"
+                    for image in "$BACKEND_IMAGE" "$FRONTEND_IMAGE"; do
+                        revision=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")
+                        test "$revision" = "$IMAGE_TAG"
+                        docker image inspect --format '{{.Id}} {{.RepoTags}}' "$image"
+                    done
+                '''
+            }
+        }
     }
 
     post {
